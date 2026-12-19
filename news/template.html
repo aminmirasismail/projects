@@ -109,7 +109,11 @@ section > h2::after { content: ""; flex: 1; height: 1px; background: var(--rule)
 .bcard .img { aspect-ratio: 2/1; background: var(--chip) center/cover no-repeat; }
 .bcard .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 7px; }
 .bcard h3 { font: 700 19px/1.22 var(--serif); margin: 0; }
-.bcard .sum { margin: 0; color: var(--ink-2); font-size: 15px; }
+.bcard .sum { margin: 0; color: var(--ink-2); font-size: 15px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.bcard.open .sum { display: block; }
+a.cite { display: inline-block; font: 600 10.5px var(--sans); color: var(--ink-3); background: var(--chip); border-radius: 4px;
+  padding: 0 5px; margin: 0 2px; vertical-align: 2px; line-height: 16px; }
+a.cite:hover { color: var(--accent); }
 .bcard.open { grid-column: 1 / -1; }
 .bcard.open .img { aspect-ratio: 21/9; }
 .bcard .open-btn { align-self: flex-start; border: 0; background: var(--chip); color: var(--ink); font: 600 13.5px var(--sans);
@@ -240,19 +244,31 @@ function topicSection(t, limit) {
     ${show.length < items.length ? `<button class="more" data-more="${esc(t.id)}">More ${esc(t.name)} (${items.length - show.length}) →</button>` : ""}</section>`;
 }
 
+// Kagi text cites sources inline as [site.com#1]: show them as small links when open, hide when closed.
+function cite(html, b, open) {
+  return html.replace(/(\s*\[[a-z0-9.-]+#\d+\])+/gi, run => {
+    if (!open) return "";
+    const tags = [...run.matchAll(/\[([a-z0-9.-]+)#(\d+)\]/gi)];
+    return " " + tags.map(([, d, n]) => {
+      const link = (b.cites || {})[d + "#" + n];
+      const label = esc(d.replace(/\.(com|org|net|co\.uk|com\.au|co|gov|edu)$/, ""));
+      return link ? `<a class="cite" href="${esc(link)}" target="_blank" rel="noopener">${label}</a>` : "";
+    }).join("");
+  });
+}
 function bcard(b, i) {
   const id = "b" + i, open = expanded.has(id);
-  const pts = b.points.length ? `<h4>Key points</h4><ul>${b.points.map(p => `<li>${hl(p)}</li>`).join("")}</ul>` : "";
+  const pts = b.points.length ? `<h4>Key points</h4><ul>${b.points.map(p => `<li>${cite(hl(p), b, true)}</li>`).join("")}</ul>` : "";
   const q = b.quote ? `<h4>Quote</h4><blockquote>“${esc(b.quote)}”${b.quote_author ? `<br><small>— ${esc(b.quote_author)}</small>` : ""}</blockquote>` : "";
   const per = b.perspectives.length ? `<h4>Perspectives</h4>${b.perspectives.map(p =>
-    `<div class="persp">${esc(p.text)}${p.sources.length ? ` <span class="time">(${esc(p.sources.join(", "))})</span>` : ""}</div>`).join("")}` : "";
+    `<div class="persp">${cite(esc(p.text), b, true)}${p.sources.length ? ` <span class="time">(${esc(p.sources.join(", "))})</span>` : ""}</div>`).join("")}` : "";
   const src = b.sources.length ? `<h4>Read the original reporting</h4><div class="srcs">${b.sources.map(s =>
     `<a class="${s.paywalled ? "pw" : ""}" href="${esc(s.link)}" target="_blank" rel="noopener" title="${esc(s.title)}">${s.paywalled ? "🔒 " : ""}${esc(s.source)}</a>`).join("")}</div>` : "";
   return `<article class="bcard ${open ? "open" : ""}" id="${id}">
     ${b.image ? `<div class="img" style="background-image:url('${esc(b.image)}')"></div>` : ""}
     <div class="body"><div class="src"><b>${esc(b.category)}</b>${b.location ? " · " + esc(b.location) : ""}<span class="time"> · ${b.source_count} sources</span></div>
       <h3>${b.emoji ? esc(b.emoji) + " " : ""}${hl(b.title)}</h3>
-      <p class="sum">${hl(b.summary)}</p>
+      <p class="sum">${cite(hl(b.summary), b, open)}</p>
       <div class="bx">${pts}${q}${per}${src}</div>
       <button class="open-btn" data-brief="${id}">${open ? "Show less ▴" : "Read the full briefing ▾"}</button>
     </div></article>`;

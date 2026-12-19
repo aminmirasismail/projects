@@ -262,6 +262,14 @@ def kagi_briefing(cfg: dict, paywalled: list[str]) -> tuple[list[dict], list[dic
                     arts.append({"title": a.get("title", ""), "link": link, "source": dom,
                                  "paywalled": dom in pay or is_paywalled(link, paywalled)})
                 arts.sort(key=lambda a: a["paywalled"])
+                # Citation tags in Kagi's text look like [example.com#2]: the 2nd article from that site.
+                cites: dict[str, str] = {}
+                per_dom: dict[str, int] = {}
+                for a in st.get("articles") or []:
+                    dom = a.get("domain", "")
+                    per_dom[dom] = per_dom.get(dom, 0) + 1
+                    if a.get("link"):
+                        cites[f"{dom}#{per_dom[dom]}"] = a["link"]
                 img = (st.get("primary_image") or {}).get("url") or next((a.get("image") for a in st.get("articles") or [] if a.get("image")), "")
                 stories.append({
                     "category": c.get("name", want), "title": st["title"], "emoji": st.get("emoji") or "",
@@ -271,7 +279,7 @@ def kagi_briefing(cfg: dict, paywalled: list[str]) -> tuple[list[dict], list[dic
                                      for p in (st.get("perspectives") or [])][:4],
                     "quote": st.get("quote") or "", "quote_author": st.get("quote_author") or "",
                     "image": img if str(img).startswith("http") else "",
-                    "sources": arts[:12], "source_count": st.get("unique_domains") or len(arts),
+                    "cites": cites, "sources": arts[:12], "source_count": st.get("unique_domains") or len(arts),
                 })
                 n += 1
             health.append({"topic": "briefing", "source": f"Kagi: {c.get('name', want)}", "url": url, "ok": True, "count": len(clusters)})
