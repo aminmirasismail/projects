@@ -126,6 +126,7 @@ def parse_feed(data: bytes, source: str) -> list[dict]:
     out = []
     for it in items:
         title = clean_html(text_of(child(it, "title")), 300)
+        title = re.sub(r"^(\W*\s*)?(watch live|live updates?|live|watch)\s*[:|–-]\s*", "", title, flags=re.I)
         link = ""
         for c in it:
             if local(c.tag) == "link":
@@ -142,11 +143,12 @@ def parse_feed(data: bytes, source: str) -> list[dict]:
                 link = guid.text.strip()
         if not title or not link:
             continue
-        summary_el = child(it, "description", "summary")
-        summary = text_of(summary_el) if summary_el is not None and len(summary_el) else (summary_el.text if summary_el is not None else "")
-        if not summary:
-            content = child(it, "encoded", "content")
-            summary = (content.text or "") if content is not None else ""
+        summary = ""
+        for el in (child(it, "description", "summary"), child(it, "encoded", "content")):
+            if el is not None:
+                summary = clean_html(text_of(el) if len(el) else (el.text or ""))
+                if summary:  # some feeds put only an image in the description
+                    break
         date = None
         for name in ("pubdate", "published", "updated", "date", "issued"):
             date = parse_date(text_of(child(it, name)))
@@ -155,7 +157,7 @@ def parse_feed(data: bytes, source: str) -> list[dict]:
         out.append({
             "title": title,
             "link": link,
-            "summary": clean_html(summary),
+            "summary": summary,
             "date": date,
             "image": find_image(it),
             "source": source,
