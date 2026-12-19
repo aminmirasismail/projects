@@ -24,6 +24,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 UA = "Mozilla/5.0 (compatible; DailyDigest/1.0; personal RSS reader)"
 NOW = datetime.now(timezone.utc)
 
@@ -220,6 +221,76 @@ def matches(it: dict, words: list[str]) -> bool:
     return any(re.search(rf"\b{re.escape(w.lower())}", hay) for w in words)
 
 
+# ------------------------------------------------------------- Kagi News briefing
+
+KAGI = "https://kite.kagi.com/"
+
+
+def kagi_briefing(cfg: dict, paywalled: list[str]) -> tuple[list[dict], list[dict]]:
+    """Top multi-source stories from Kagi News (CC BY-NC 4.0, personal use with credit)."""
+    from catalog import is_paywalled
+    k = cfg.get("settings", {}).get("kagi", {})
+    if not k.get("enabled"):
+        return [], []
+    health, stories = [], []
+    try:
+        index = json.loads(fetch(KAGI + "kite.json"))
+    except Exception as e:
+        return [{"topic": "briefing", "source": "Kagi News", "url": KAGI, "ok": False, "error": f"{type(e).__name__}: {e}"[:200]}], []
+    cats = {c.get("name", "").lower(): c for c in index.get("categories", [])}
+    print("Kagi News categories:", ", ".join(c.get("name", "") for c in index.get("categories", [])))
+    for want in k.get("categories", []):
+        c = cats.get(want.lower())
+        if not c:
+            health.append({"topic": "briefing", "source": f"Kagi: {want}", "url": KAGI, "ok": False, "error": "no such Kagi category"})
+            continue
+        url = KAGI + c["file"].lstrip("/")
+        try:
+            data = json.loads(fetch(url))
+            clusters = data.get("clusters") or data.get("stories") or []
+            n = 0
+            for st in clusters:
+                if n >= k.get("per_category", 4) or not st.get("title"):
+                    continue
+                pay = {d.get("name", "") for d in st.get("domains") or [] if d.get("isPaywalled")}
+                arts, seen = [], set()
+                for a in st.get("articles") or []:
+                    link, dom = a.get("link", ""), a.get("domain", "")
+                    if not link or dom in seen:
+                        continue
+                    seen.add(dom)
+                    arts.append({"title": a.get("title", ""), "link": link, "source": dom,
+                                 "paywalled": dom in pay or is_paywalled(link, paywalled)})
+                arts.sort(key=lambda a: a["paywalled"])
+                img = (st.get("primary_image") or {}).get("url") or next((a.get("image") for a in st.get("articles") or [] if a.get("image")), "")
+                stories.append({
+                    "category": c.get("name", want), "title": st["title"], "emoji": st.get("emoji") or "",
+                    "summary": st.get("short_summary") or "", "location": st.get("location") or "",
+                    "points": [p for p in (st.get("talking_points") or [])][:6],
+                    "perspectives": [{"text": p.get("text", ""), "sources": [s_.get("name", "") for s_ in p.get("sources") or []]}
+                                     for p in (st.get("perspectives") or [])][:4],
+                    "quote": st.get("quote") or "", "quote_author": st.get("quote_author") or "",
+                    "image": img if str(img).startswith("http") else "",
+                    "sources": arts[:12], "source_count": st.get("unique_domains") or len(arts),
+                })
+                n += 1
+            health.append({"topic": "briefing", "source": f"Kagi: {c.get('name', want)}", "url": url, "ok": True, "count": len(clusters)})
+        except Exception as e:
+            health.append({"topic": "briefing", "source": f"Kagi: {want}", "url": url, "ok": False, "error": f"{type(e).__name__}: {e}"[:200]})
+    return health, stories
+
+
+def resolve_topics(cfg: dict) -> None:
+    """Expand `catalog = "Name"` topics and drop paywalled feeds."""
+    from catalog import feeds_for, is_paywalled
+    paywalled = cfg.get("settings", {}).get("paywalled_domains", [])
+    for t in cfg["topic"]:
+        feeds = list(t.get("feeds", []))
+        if t.get("catalog"):
+            feeds += feeds_for(t["catalog"], paywalled, t.get("catalog_max", 8))
+        t["feeds"] = [f for f in feeds if not is_paywalled(f["url"], paywalled)]
+
+
 # ------------------------------------------------------------------------ build
 
 def collect(cfg: dict, fixtures: Path | None) -> tuple[list[dict], list[dict]]:
@@ -330,6 +401,7 @@ def build(cfg: dict, health: list[dict], all_items: list[dict]) -> dict:
         "generated": NOW.isoformat(),
         "refresh_url": s.get("refresh_url", ""),
         "top": top,
+        "briefing": [],
         "topics": topics,
         "health": health,
         "count": len(items),
@@ -351,15 +423,20 @@ def main() -> int:
     a = ap.parse_args()
 
     cfg = tomllib.loads(a.config.read_text(encoding="utf-8"))
+    resolve_topics(cfg)
     health, raw = collect(cfg, a.fixtures)
     digest = build(cfg, health, raw)
+    if not a.fixtures:
+        k_health, digest["briefing"] = kagi_briefing(cfg, cfg.get("settings", {}).get("paywalled_domains", []))
+        digest["health"] += k_health
 
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "index.html").write_text(render(digest, HERE / "template.html"), encoding="utf-8")
     (a.out / "digest.json").write_text(json.dumps(digest, ensure_ascii=False, indent=1), encoding="utf-8")
 
+    health = digest["health"]
     ok = sum(h["ok"] for h in health)
-    print(f"feeds ok: {ok}/{len(health)}   stories: {digest['count']}   top stories: {len(digest['top'])}")
+    print(f"feeds ok: {ok}/{len(health)}   stories: {digest['count']}   top stories: {len(digest['top'])}   briefing: {len(digest['briefing'])}")
     for h in health:
         flag = f"{h['count']:3d} items" if h["ok"] else f"FAILED  {h['error']}"
         print(f"  [{h['topic']:<8}] {h['source']:<18} {flag}")

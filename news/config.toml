@@ -18,6 +18,24 @@ top_stories = 8         # size of the "Top stories" briefing
 # The "Refresh now" link: opens the GitHub page with the "Run workflow" button.
 refresh_url = "https://github.com/aminmirasismail/projects/actions/workflows/news-digest.yml"
 
+# Outlets with hard paywalls. Feeds and links from these are left out or marked 🔒.
+paywalled_domains = [
+  "nytimes.com", "wsj.com", "washingtonpost.com", "ft.com", "bloomberg.com", "economist.com",
+  "theatlantic.com", "newyorker.com", "theathletic.com", "barrons.com", "businessinsider.com",
+  "latimes.com", "bostonglobe.com", "chicagotribune.com", "telegraph.co.uk", "thetimes.co.uk",
+  "thetimes.com", "wired.com", "foreignpolicy.com", "foreignaffairs.com", "seekingalpha.com",
+  "theinformation.com", "politico.eu", "nature.com", "science.org", "newscientist.com",
+  "hbr.org", "harpers.org", "nymag.com", "vanityfair.com", "spectator.co.uk", "axios.com/pro",
+]
+
+# Daily briefing from Kagi News (kite.kagi.com): multi-source stories with a full summary you
+# read right in the page. Its data is CC BY-NC 4.0: free for personal, non-commercial use with
+# credit (shown on the page). Category names are Kagi's; check the build log for the list.
+[settings.kagi]
+enabled = true
+categories = ["World", "USA", "Business", "Technology", "Science"]
+per_category = 4
+
 [[topic]]
 id = "world"
 name = "World"

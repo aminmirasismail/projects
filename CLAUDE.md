@@ -28,6 +28,9 @@ Guidance for Claude Code sessions in this repo. Read it at the start of every se
   - `hub/`: the hub enclosure (`hub.py` model, `concepts.py` lighting concepts,
     `light_study.py`, `review.html` and `concepts.html` review pages, `stl/`, `renders/`).
   - `tests/`: print-test coupons (`skin_coupons.py`, `skin_test_plate.3mf`).
+- `news/`: free personal news digest (RSS feeds + Kagi News briefing), built by
+  `.github/workflows/news-digest.yml` and published to GitHub Pages. See `news/README.md`;
+  reference feed lists and their licences are in `news/REFERENCES.md`.
 - `ideas.html`: the project idea list (published as the "Idea Bench" artifact).
 
 ## Design language (home devices)
