@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer">
+<title>__TITLE__</title>
+<style>
+:root {
+  --bg: #faf9f6; --card: #ffffff; --ink: #16161a; --ink-2: #4a4a52; --ink-3: #85858e;
+  --rule: #e6e3dc; --accent: #c8102e; --chip: #efede7; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 18px rgba(0,0,0,.05);
+  --serif: "Iowan Old Style", "Charter", "Georgia", "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121212; --card: #1c1c1f; --ink: #f2f1ee; --ink-2: #bdbcb8; --ink-3: #85848a;
+          --rule: #2c2c30; --accent: #ff4d5e; --chip: #26262a; --shadow: none; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--sans); }
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+header.mast { padding: 28px 0 14px; border-bottom: 1px solid var(--rule); }
+.mast .row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mast h1 { font: 700 clamp(30px, 6vw, 44px)/1 var(--serif); letter-spacing: -.01em; margin: 0; }
+.mast .date { color: var(--ink-2); font-size: 15px; margin-top: 6px; }
+.mast .meta { color: var(--ink-3); font-size: 13px; text-align: right; }
+.mast .meta a { color: var(--accent); font-weight: 600; }
+
+nav.tabs { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--rule); }
+.tabs .wrap { display: flex; gap: 8px; align-items: center; padding-top: 10px; padding-bottom: 10px; }
+.tabs .scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.tabs .scroll::-webkit-scrollbar { display: none; }
+.tab { border: 0; background: var(--chip); color: var(--ink-2); font: 600 14px var(--sans); padding: 7px 13px;
+  border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.search { flex: 0 0 auto; width: 170px; border: 1px solid var(--rule); background: var(--card); color: var(--ink);
+  border-radius: 999px; padding: 7px 13px; font: 14px var(--sans); }
+@media (max-width: 600px) { .search { width: 92px; padding: 7px 11px; } .search:focus { width: 150px; }
+  .mast .meta { text-align: left; } }
+
+section { padding: 26px 0 6px; }
+section > h2 { font: 700 13px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
+  margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+section > h2::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+
+.src { font: 700 11.5px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.src b { color: var(--ink-2); }
+.time { font-size: 12.5px; color: var(--ink-3); }
+.also { font-size: 12.5px; color: var(--ink-3); margin-top: 8px; }
+.also a { color: var(--ink-2); border-bottom: 1px solid var(--rule); }
+.also a:hover { color: var(--accent); }
+
+/* Top stories */
+.top { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.card { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; display: flex;
+  flex-direction: column; position: relative; border: 1px solid var(--rule); }
+@media (prefers-color-scheme: light) { .card { border-color: transparent; } }
+.card .img { aspect-ratio: 16/9; background: var(--chip) center/cover no-repeat; }
+.card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { font: 700 19px/1.22 var(--serif); margin: 2px 0 0; }
+.card p { margin: 0; color: var(--ink-2); font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card.hero { grid-column: span 12; flex-direction: row; }
+.card.hero .img { flex: 1.35; aspect-ratio: auto; min-height: 320px; }
+.card.hero .body { flex: 1; padding: 26px 28px; justify-content: center; }
+.card.hero h3 { font-size: clamp(24px, 3vw, 32px); }
+.card.hero p { -webkit-line-clamp: 6; font-size: 16px; }
+.card.mid { grid-column: span 6; }
+.card.noimg .body { padding-right: 52px; }
+.card.hero.noimg .body { padding: 28px 60px 28px 28px; }
+.card.sm { grid-column: span 4; }
+@media (max-width: 860px) { .card.hero { flex-direction: column; } .card.hero .img { min-height: 0; aspect-ratio: 16/9; flex: none; }
+  .card.mid, .card.sm { grid-column: span 6; } }
+@media (max-width: 560px) { .card.mid, .card.sm { grid-column: span 12; } .card.hero .body { padding: 16px; } }
+
+/* Topic lists */
+.list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+@media (max-width: 760px) { .list { grid-template-columns: 1fr; } }
+.row-item { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--rule); position: relative; }
+.row-item .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.row-item h3 { font: 650 17px/1.27 var(--serif); margin: 0; }
+.row-item p { margin: 0; color: var(--ink-2); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.row-item .thumb { width: 96px; height: 96px; border-radius: 10px; background: var(--chip) center/cover no-repeat; flex: none; }
+@media (max-width: 420px) { .row-item .thumb { width: 76px; height: 76px; } }
+.more { margin: 10px 0 0; border: 0; background: none; color: var(--accent); font: 600 14px var(--sans); cursor: pointer; padding: 6px 0; }
+
+/* Read and saved state */
+.read h3 { color: var(--ink-3); }
+.read .img, .read .thumb { opacity: .55; }
+.save { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%; border: 0;
+  background: color-mix(in srgb, var(--card) 85%, transparent); color: var(--ink-3); cursor: pointer; font-size: 16px; line-height: 32px; }
+.row-item .save { top: 12px; right: auto; left: -40px; background: none; }
+@media (max-width: 1200px) { .row-item .save { position: static; align-self: flex-start; width: 26px; height: 26px; line-height: 26px; margin-left: -4px; order: 3; } }
+.save[aria-pressed="true"] { color: var(--accent); }
+.empty { color: var(--ink-3); padding: 18px 0; }
+
+/* Footer */
+footer { margin: 40px 0 60px; border-top: 1px solid var(--rule); padding-top: 22px; color: var(--ink-2); font-size: 14px; }
+footer h4 { font: 700 13px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); margin: 22px 0 8px; }
+footer ul { margin: 0; padding-left: 18px; }
+footer li { margin: 4px 0; }
+footer a { color: var(--accent); }
+details summary { cursor: pointer; color: var(--ink-3); font-size: 13px; margin-top: 18px; }
+.health { font: 12.5px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--ink-3); }
+.health .bad { color: var(--accent); }
+mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; border-radius: 2px; }
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap row">
+  <div><h1 id="title"></h1><div class="date" id="date"></div></div>
+  <div class="meta"><div id="updated"></div><div id="refresh"></div></div>
+</div></header>
+
+<nav class="tabs"><div class="wrap">
+  <div class="scroll" id="tabs" role="toolbar" aria-label="Topics"></div>
+  <input class="search" id="q" type="search" placeholder="Search" aria-label="Search stories">
+</div></nav>
+
+<main class="wrap" id="main"></main>
+
+<footer class="wrap" id="foot"></footer>
+
+<script id="digest" type="application/json">__DIGEST_JSON__</script>
+<script>
+const D = JSON.parse(document.getElementById("digest").textContent);
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+let READ = store.get("digest.read"), SAVED = store.get("digest.saved");
+// Keep storage small: forget read/saved marks older than 14 days.
+const cutoff = Date.now() - 14 * 864e5;
+for (const m of [READ, SAVED]) for (const k in m) if ((m[k].t || m[k]) < cutoff) delete m[k];
+
+let view = location.hash.slice(1) || "today", query = "";
+const expanded = new Set();
+
+function ago(iso) {
+  if (!iso) return "";
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return m + "m ago";
+  const h = Math.round(m / 60);
+  if (h < 24) return h + "h ago";
+  const d = Math.round(h / 24);
+  return d === 1 ? "yesterday" : d + "d ago";
+}
+function hl(s) {
+  s = esc(s);
+  if (!query) return s;
+  const re = new RegExp("(" + query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig");
+  return s.replace(re, "<mark>$1</mark>");
+}
+function topicName(id) { return (D.topics.find(t => t.id === id) || {}).name || ""; }
+
+function meta(it, showTopic) {
+  return `<div class="src"><b>${esc(it.source)}</b>${showTopic && it.topic ? " · " + esc(topicName(it.topic)) : ""}
+    <span class="time"> · ${ago(it.date)}</span></div>`;
+}
+function also(it) {
+  if (!it.also || !it.also.length) return "";
+  return `<div class="also">Also covered by ${it.also.map(a =>
+    `<a href="${esc(a.link)}" target="_blank" rel="noopener" data-link="${esc(a.link)}">${esc(a.source)}</a>`).join(", ")}</div>`;
+}
+function saveBtn(it) {
+  const on = !!SAVED[it.link];
+  return `<button class="save" aria-pressed="${on}" title="${on ? "Remove from saved" : "Save for later"}" data-save="${esc(it.link)}">${on ? "★" : "☆"}</button>`;
+}
+function card(it, size) {
+  const img = it.image ? `<div class="img" style="background-image:url('${esc(it.image)}')"></div>` : "";
+  return `<article class="card ${size} ${it.image ? "" : "noimg"} ${READ[it.link] ? "read" : ""}">
+    <a href="${esc(it.link)}" target="_blank" rel="noopener" data-link="${esc(it.link)}">${img}</a>
+    <div class="body">${meta(it, true)}
+      <a href="${esc(it.link)}" target="_blank" rel="noopener" data-link="${esc(it.link)}"><h3>${hl(it.title)}</h3></a>
+      ${it.summary ? `<p>${hl(it.summary)}</p>` : ""}${also(it)}</div>${saveBtn(it)}</article>`;
+}
+function row(it, showTopic) {
+  return `<article class="row-item ${READ[it.link] ? "read" : ""}">
+    <div class="txt">${meta(it, showTopic)}
+      <a href="${esc(it.link)}" target="_blank" rel="noopener" data-link="${esc(it.link)}"><h3>${hl(it.title)}</h3></a>
+      ${it.summary ? `<p>${hl(it.summary)}</p>` : ""}${also(it)}</div>
+    ${it.image ? `<a href="${esc(it.link)}" target="_blank" rel="noopener" data-link="${esc(it.link)}" class="thumb" style="background-image:url('${esc(it.image)}')"></a>` : ""}
+    ${saveBtn(it)}</article>`;
+}
+
+function matchQ(it) {
+  if (!query) return true;
+  const q = query.toLowerCase();
+  return (it.title + " " + it.summary + " " + it.source).toLowerCase().includes(q);
+}
+function allItems() {
+  const seen = new Set(), out = [];
+  for (const it of [...D.top, ...D.topics.flatMap(t => t.items)]) if (!seen.has(it.link)) { seen.add(it.link); out.push(it); }
+  return out;
+}
+
+function topicSection(t, limit) {
+  const items = t.items.filter(matchQ);
+  if (!items.length) return query ? "" : `<section><h2>${esc(t.name)}</h2><div class="empty">Nothing new right now.</div></section>`;
+  const show = expanded.has(t.id) || !limit ? items : items.slice(0, limit);
+  return `<section id="s-${esc(t.id)}"><h2>${esc(t.name)}</h2><div class="list">${show.map(i => row(i, false)).join("")}</div>
+    ${show.length < items.length ? `<button class="more" data-more="${esc(t.id)}">More ${esc(t.name)} (${items.length - show.length}) →</button>` : ""}</section>`;
+}
+
+function render() {
+  const main = $("#main");
+  let h = "";
+  if (query) {
+    const hits = allItems().filter(matchQ);
+    h = `<section><h2>${hits.length} result${hits.length === 1 ? "" : "s"} for “${esc(query)}”</h2>
+      <div class="list">${hits.map(i => row(i, true)).join("") || ""}</div>${hits.length ? "" : `<div class="empty">No stories match.</div>`}</section>`;
+  } else if (view === "today") {
+    // Lead with the highest-ranked story that has a photo.
+    const top = [...D.top];
+    const lead = top.findIndex(i => i.image);
+    if (lead > 0) top.unshift(top.splice(lead, 1)[0]);
+    if (top.length) {
+      h += `<section><h2>Top stories</h2><div class="top">` +
+        top.map((it, i) => card(it, i === 0 ? "hero" : i < 3 ? "mid" : "sm")).join("") + `</div></section>`;
+    }
+    h += D.topics.map(t => topicSection(t, 6)).join("");
+  } else if (view === "saved") {
+    const items = Object.entries(SAVED).sort((a, b) => b[1].t - a[1].t).map(([, v]) => v.it);
+    h = `<section><h2>Saved for later</h2>${items.length ? `<div class="list">${items.map(i => row(i, true)).join("")}</div>`
+      : `<div class="empty">Tap ☆ on any story to keep it here. Saved stories stay on this device for 14 days.</div>`}</section>`;
+  } else {
+    const t = D.topics.find(t => t.id === view);
+    h = t ? topicSection(t, 0) : "";
+  }
+  main.innerHTML = h;
+  for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-pressed", b.dataset.view === view && !query);
+}
+
+function init() {
+  document.title = D.title;
+  $("#title").textContent = D.title;
+  const gen = new Date(D.generated);
+  $("#date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  $("#updated").textContent = "Updated " + ago(D.generated) + " · " + gen.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  if (D.refresh_url) $("#refresh").innerHTML = `<a href="${esc(D.refresh_url)}" target="_blank" rel="noopener">Refresh now ↻</a>`;
+
+  const tabs = [["today", "Today"], ...D.topics.map(t => [t.id, t.name]), ["saved", "Saved"]];
+  $("#tabs").innerHTML = tabs.map(([id, n]) => `<button class="tab" data-view="${esc(id)}">${esc(n)}</button>`).join("");
+
+  const ok = D.health.filter(h => h.ok).length;
+  $("#foot").innerHTML = `
+    <div><b>${D.count}</b> stories from ${D.sources.length} free sources: ${D.sources.map(esc).join(", ")}.
+    Every source here is free to read. Stories open on the publisher's own site.</div>
+    <h4>Reading paywalled outlets for free, legally</h4>
+    <ul>
+      <li><b>Your public library card.</b> Many U.S. libraries give cardholders free digital access to the New York Times,
+        Wall Street Journal and Washington Post, plus thousands of newspapers through PressReader and magazines through Libby.
+        Look for "eResources", "Digital library" or "Databases" on your library's website. A card is free.</li>
+      <li><b>Gift links.</b> NYT, Washington Post, The Atlantic, Bloomberg and others let subscribers share free "gift" articles.
+        Ask a subscriber friend for one.</li>
+      <li><b>Free newsletters.</b> Several paywalled outlets send a free daily briefing by email.</li>
+      <li><b>Free accounts.</b> Some sites, Reuters among them, are free with a free account.</li>
+      <li><b>Students and teachers</b> often get free subscriptions through their school.</li>
+    </ul>
+    <details><summary>Feed status: ${ok}/${D.health.length} feeds working</summary>
+      <div class="health">${D.health.map(h => `<div class="${h.ok ? "" : "bad"}">${h.ok ? "✓" : "✗"} ${esc(topicName(h.topic))} · ${esc(h.source)}
+        ${h.ok ? "· " + h.count + " items" : "· " + esc(h.error)}</div>`).join("")}</div></details>`;
+
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-view],[data-more],[data-save],[data-link]");
+    if (!t) return;
+    if (t.dataset.view) {
+      view = t.dataset.view; query = ""; $("#q").value = "";
+      history.replaceState(null, "", view === "today" ? location.pathname : "#" + view);
+      render(); window.scrollTo({ top: 0 });
+    } else if (t.dataset.more) {
+      expanded.add(t.dataset.more); render();
+    } else if (t.dataset.save) {
+      e.preventDefault();
+      const link = t.dataset.save;
+      if (SAVED[link]) delete SAVED[link];
+      else { const it = allItems().find(i => i.link === link) || Object.values(SAVED).find(v => v.it.link === link)?.it; SAVED[link] = { t: Date.now(), it }; }
+      store.set("digest.saved", SAVED); render();
+    } else if (t.dataset.link) {
+      READ[t.dataset.link] = Date.now(); store.set("digest.read", READ);
+      setTimeout(render, 300);
+    }
+  });
+  let timer;
+  $("#q").addEventListener("input", e => { clearTimeout(timer); timer = setTimeout(() => { query = e.target.value.trim(); render(); }, 120); });
+  render();
+}
+init();
+</script>
+</body>
+</html>

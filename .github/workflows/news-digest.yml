@@ -1,0 +1,59 @@
+# Builds the news digest (news/) and publishes it to GitHub Pages.
+#
+# Runs four times a day, whenever news/ changes, and on demand: open this workflow under the
+# repo's Actions tab and press "Run workflow". Only runs on the default branch deploy; runs on
+# other branches build the page and attach it as a downloadable preview.
+name: News digest
+
+on:
+  schedule:
+    - cron: "17 5,11,17,23 * * *"   # UTC
+  workflow_dispatch:
+  push:
+    paths:
+      - "news/**"
+      - ".github/workflows/news-digest.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: news-digest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build digest
+        run: python news/build_digest.py --out _site
+      - name: Preview (non-default branches)
+        if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-artifact@v4
+        with:
+          name: digest-preview
+          path: _site
+          retention-days: 3
+      - name: Package for Pages
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
